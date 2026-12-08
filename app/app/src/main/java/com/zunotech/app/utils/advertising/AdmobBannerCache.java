@@ -106,6 +106,9 @@ public final class AdmobBannerCache {
             public void onAdFailedToLoad(@NonNull LoadAdError error) {
                 e.loaded = false;
                 e.loading = false;
+                // Retry after 30 s, but only if the entry is still in use (don't waste
+                // requests for banners that have already been released back to the pool).
+                HANDLER.postDelayed(() -> { if (e.inUse) load(e); }, 30_000);
             }
         });
         POOL.add(e);

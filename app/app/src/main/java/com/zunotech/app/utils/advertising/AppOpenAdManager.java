@@ -99,6 +99,7 @@ public class AppOpenAdManager {
             public void onAdDismissedFullScreenContent() {
                 appOpenAd = null;
                 isShowingAd = false;
+                Callback.setIsAppOpenAdShown(false);
                 navigateIfLauncher(activity);
                 onShowAdCompleteListener.onShowAdComplete();
                 if (new GDPRChecker(context).canLoadAdOpenAds()) loadAd(activity);

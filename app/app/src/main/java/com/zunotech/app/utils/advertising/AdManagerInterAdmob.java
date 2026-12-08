@@ -26,6 +26,7 @@ public class AdManagerInterAdmob {
     }
     /** Starts a load unless one is running or a fresh ad is already cached. Call on the main thread. */
     public void createAd() {
+        HANDLER.removeCallbacksAndMessages(null); // cancel any pending retry
         retryCount = 0;
         load();
     }

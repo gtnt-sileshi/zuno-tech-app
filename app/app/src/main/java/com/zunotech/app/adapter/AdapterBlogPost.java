@@ -174,6 +174,10 @@ public class AdapterBlogPost extends RecyclerView.Adapter<RecyclerView.ViewHolde
         }
     }
 
+    public int getNativeAdCount() {
+        return mNativeAdsAdmob.size();
+    }
+
     // ── Native ad population ──────────────────────────────────────────────────
 
     private void populateNativeAdView(NativeAd nativeAd, NativeAdView adView) {

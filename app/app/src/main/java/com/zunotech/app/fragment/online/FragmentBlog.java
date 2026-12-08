@@ -125,6 +125,17 @@ public class FragmentBlog extends Fragment {
                 .build();
             AdRequest adRequest = new AdRequest.Builder().build();
             adLoader.loadAds(adRequest, 5);
+            final com.google.android.gms.ads.AdLoader nativeAdLoader = adLoader;
+            rvBlog.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                @Override
+                public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                    if (adapter != null && adapter.getNativeAdCount() < 2
+                            && helper.canLoadNativeAds(getContext(), Callback.PAGE_NATIVE_POST)
+                            && Callback.getAdConfig().shouldRequest(AdFormat.NATIVE)) {
+                        nativeAdLoader.loadAds(new AdRequest.Builder().build(), 3);
+                    }
+                }
+            });
         }
 
         LinearLayoutManager llm = new LinearLayoutManager(getActivity());

@@ -12,6 +12,7 @@ import android.webkit.WebView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -81,6 +82,8 @@ public class BlogPostActivity extends AppCompatActivity {
     private ArrayList<ItemBlogPost>    relatedList  = new ArrayList<>();
     private AdapterBlogComment commentAdapter;
     private AdapterBlogPost    relatedAdapter;
+    private RelativeLayout rlNativeAdPost;
+    private RelativeLayout rlNativeAdRelated;
 
     @SuppressLint("HardwareIds")
     @Override
@@ -110,6 +113,7 @@ public class BlogPostActivity extends AppCompatActivity {
         // Banner ad
         LinearLayout adView = findViewById(R.id.ll_adView);
         helper.showBannerAd(adView, Callback.PAGE_POST_DETAILS);
+        loadNativeAds();
     }
 
     private void bindViews() {
@@ -131,6 +135,8 @@ public class BlogPostActivity extends AppCompatActivity {
         tvRelatedTitle = findViewById(R.id.tv_related_title);
         etCommentName = findViewById(R.id.et_comment_name);
         etCommentBody = findViewById(R.id.et_comment_body);
+        rlNativeAdPost    = findViewById(R.id.rl_native_ad_post);
+        rlNativeAdRelated = findViewById(R.id.rl_native_ad_related);
 
         MaterialButton btnSubmit = findViewById(R.id.btn_submit_comment);
         btnSubmit.setOnClickListener(v -> submitComment());
@@ -182,6 +188,51 @@ public class BlogPostActivity extends AppCompatActivity {
             Method.METHOD_BLOG_POST, 0, postId, "", "", "", deviceId,
             "", "", "", "", "", "", null
         )).execute();
+    }
+
+    private void loadNativeAds() {
+        if (!helper.canLoadNativeAds(this, Callback.PAGE_NATIVE_POST)
+                || !Callback.getAdConfig().shouldRequest(com.zunotech.app.utils.advertising.AdFormat.NATIVE)) {
+            return;
+        }
+        com.google.android.gms.ads.AdLoader adLoader = new com.google.android.gms.ads.AdLoader.Builder(
+                this, Callback.getAdmobNativeAdID())
+            .forNativeAd(nativeAd -> {
+                if (isDestroyed() || isFinishing()) { nativeAd.destroy(); return; }
+                RelativeLayout target = (rlNativeAdPost.getChildCount() == 0) ? rlNativeAdPost : rlNativeAdRelated;
+                if (target.getChildCount() > 0) return;
+                com.google.android.gms.ads.nativead.NativeAdView adView =
+                        (com.google.android.gms.ads.nativead.NativeAdView)
+                        getLayoutInflater().inflate(R.layout.layout_native_ad_admob, null);
+                populateNativeAdView(nativeAd, adView);
+                target.addView(adView);
+                target.setVisibility(android.view.View.VISIBLE);
+            })
+            .build();
+        adLoader.loadAds(new com.google.android.gms.ads.AdRequest.Builder().build(), 2);
+    }
+
+    private void populateNativeAdView(com.google.android.gms.ads.nativead.NativeAd nativeAd,
+                                      com.google.android.gms.ads.nativead.NativeAdView adView) {
+        com.google.android.gms.ads.nativead.MediaView mediaView = adView.findViewById(R.id.ad_media);
+        adView.setMediaView(mediaView);
+        adView.setHeadlineView(adView.findViewById(R.id.ad_headline));
+        adView.setBodyView(adView.findViewById(R.id.ad_body));
+        adView.setCallToActionView(adView.findViewById(R.id.ad_call_to_action));
+        adView.setIconView(adView.findViewById(R.id.ad_icon));
+        adView.setPriceView(adView.findViewById(R.id.ad_price));
+        adView.setStarRatingView(adView.findViewById(R.id.ad_stars));
+        adView.setStoreView(adView.findViewById(R.id.ad_store));
+        adView.setAdvertiserView(adView.findViewById(R.id.ad_advertiser));
+        ((android.widget.TextView) adView.getHeadlineView()).setText(nativeAd.getHeadline());
+        if (nativeAd.getBody() != null && adView.getBodyView() != null) { adView.getBodyView().setVisibility(android.view.View.VISIBLE); ((android.widget.TextView) adView.getBodyView()).setText(nativeAd.getBody()); } else if (adView.getBodyView() != null) { adView.getBodyView().setVisibility(android.view.View.INVISIBLE); }
+        if (nativeAd.getCallToAction() != null && adView.getCallToActionView() != null) { adView.getCallToActionView().setVisibility(android.view.View.VISIBLE); ((android.widget.Button) adView.getCallToActionView()).setText(nativeAd.getCallToAction()); } else if (adView.getCallToActionView() != null) { adView.getCallToActionView().setVisibility(android.view.View.INVISIBLE); }
+        if (nativeAd.getIcon() != null && adView.getIconView() != null) { adView.getIconView().setVisibility(android.view.View.VISIBLE); ((android.widget.ImageView) adView.getIconView()).setImageDrawable(nativeAd.getIcon().getDrawable()); } else if (adView.getIconView() != null) { adView.getIconView().setVisibility(android.view.View.GONE); }
+        if (nativeAd.getStarRating() != null && adView.getStarRatingView() != null) { adView.getStarRatingView().setVisibility(android.view.View.VISIBLE); ((android.widget.RatingBar) adView.getStarRatingView()).setRating(nativeAd.getStarRating().floatValue()); } else if (adView.getStarRatingView() != null) { adView.getStarRatingView().setVisibility(android.view.View.INVISIBLE); }
+        if (nativeAd.getPrice() != null && adView.getPriceView() != null) { adView.getPriceView().setVisibility(android.view.View.VISIBLE); ((android.widget.TextView) adView.getPriceView()).setText(nativeAd.getPrice()); } else if (adView.getPriceView() != null) { adView.getPriceView().setVisibility(android.view.View.INVISIBLE); }
+        if (nativeAd.getStore() != null && adView.getStoreView() != null) { adView.getStoreView().setVisibility(android.view.View.VISIBLE); ((android.widget.TextView) adView.getStoreView()).setText(nativeAd.getStore()); } else if (adView.getStoreView() != null) { adView.getStoreView().setVisibility(android.view.View.INVISIBLE); }
+        if (nativeAd.getAdvertiser() != null && adView.getAdvertiserView() != null) { adView.getAdvertiserView().setVisibility(android.view.View.VISIBLE); ((android.widget.TextView) adView.getAdvertiserView()).setText(nativeAd.getAdvertiser()); } else if (adView.getAdvertiserView() != null) { adView.getAdvertiserView().setVisibility(android.view.View.INVISIBLE); }
+        adView.setNativeAd(nativeAd);
     }
 
     @SuppressLint("SetJavaScriptEnabled")

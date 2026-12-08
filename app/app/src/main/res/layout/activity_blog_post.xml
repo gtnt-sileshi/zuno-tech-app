@@ -157,6 +157,14 @@
                     android:layout_marginTop="@dimen/_12sdp"
                     app:chipSpacingHorizontal="@dimen/_4sdp" />
 
+                <!-- Native ad: shown after article content, above Save/Share -->
+                <RelativeLayout
+                    android:id="@+id/rl_native_ad_post"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_12sdp"
+                    android:layout_marginBottom="@dimen/_4sdp" />
+
                 <!-- Save + Share -->
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -246,6 +254,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:nestedScrollingEnabled="false" />
+
+                <!-- Native ad: above related posts section -->
+                <RelativeLayout
+                    android:id="@+id/rl_native_ad_related"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:layout_marginBottom="@dimen/_4sdp" />
 
                 <!-- Related posts -->
                 <TextView
