@@ -77,6 +77,8 @@ public class MyApplication extends android.app.Application implements android.ap
             // successful fetch, so the first screen can show ads without waiting for the network.
             LoadAbout.applyCached(getApplicationContext());
             new Helper(getApplicationContext()).initializeAds();
+            Callback.setAdCount(0);
+            Callback.setLastInterAdTime(0);
         }
         // Work that does not need to block the first frame.
         BACKGROUND.execute(() -> {
@@ -120,7 +122,7 @@ public class MyApplication extends android.app.Application implements android.ap
         //   2. The user is NOT subscribed (subscribers are ad-free)
         //   3. The "ads on" toggle is enabled
         if (Boolean.TRUE.equals(Callback.getIsOpenAd())
-                && Boolean.TRUE.equals(!Callback.getIsAppOpenAdShown())
+                && !Callback.getIsAppOpenAdShown()
                 && spHelper.getIsAdOn()) {
             appOpenAdManager.showAdIfAvailable(currentActivity);
         }
@@ -163,11 +165,12 @@ public class MyApplication extends android.app.Application implements android.ap
         // this method is empty
     }
 
-    public void loadAd(@NonNull Activity activity) {
+    public void loadAd(Activity activity) {
         if (Boolean.TRUE.equals(Callback.getIsOpenAd())
                 && spHelper != null
                 && spHelper.getIsAdOn()) {
-            appOpenAdManager.loadAd(activity);
+            Context ctx = activity != null ? activity : getApplicationContext();
+            appOpenAdManager.loadAd(ctx);
         }
     }
 

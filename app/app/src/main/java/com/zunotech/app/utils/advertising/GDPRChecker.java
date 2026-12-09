@@ -6,6 +6,8 @@ import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
 import com.zunotech.app.callback.Callback;
+import com.zunotech.app.utils.advertising.AdFormat;
+import com.zunotech.app.utils.advertising.RewardAdAdmob;
 /**
  * Google UMP consent handling. Ads are requested only when UMP reports canRequestAds().
  */
@@ -49,8 +51,20 @@ public class GDPRChecker {
                 });
     }
     private void onConsentReady() {
-        if (Boolean.TRUE.equals(Callback.getIsInterAd()) && Boolean.TRUE.equals(Callback.getIsAdsStatus())) {
+        if (!Boolean.TRUE.equals(Callback.getIsAdsStatus())) return;
+        if (Boolean.TRUE.equals(Callback.getIsInterAd())) {
             new AdManagerInterAdmob(context).createAd();
+        }
+        if (Boolean.TRUE.equals(Callback.getIsRewardAd())
+                && Callback.getAdConfig().shouldRequest(AdFormat.REWARD)) {
+            new RewardAdAdmob(context).createAd();
+        }
+        if (Boolean.TRUE.equals(Callback.getIsOpenAd())
+                && Callback.getAdConfig().shouldRequest(AdFormat.APP_OPEN)) {
+            android.app.Application app = (android.app.Application) context.getApplicationContext();
+            if (app instanceof com.zunotech.app.activity.MyApplication) {
+                ((com.zunotech.app.activity.MyApplication) app).loadAd(null);
+            }
         }
     }
     public boolean canLoadAd() {
