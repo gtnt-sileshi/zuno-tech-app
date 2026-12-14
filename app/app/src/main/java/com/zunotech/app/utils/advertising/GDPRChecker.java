@@ -52,13 +52,6 @@ public class GDPRChecker {
     }
     private void onConsentReady() {
         if (!Boolean.TRUE.equals(Callback.getIsAdsStatus())) return;
-        if (Boolean.TRUE.equals(Callback.getIsInterAd())) {
-            new AdManagerInterAdmob(context).createAd();
-        }
-        if (Boolean.TRUE.equals(Callback.getIsRewardAd())
-                && Callback.getAdConfig().shouldRequest(AdFormat.REWARD)) {
-            new RewardAdAdmob(context).createAd();
-        }
         if (Boolean.TRUE.equals(Callback.getIsOpenAd())
                 && Callback.getAdConfig().shouldRequest(AdFormat.APP_OPEN)) {
             android.app.Application app = (android.app.Application) context.getApplicationContext();

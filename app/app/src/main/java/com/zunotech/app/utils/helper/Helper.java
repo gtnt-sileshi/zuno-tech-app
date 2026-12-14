@@ -226,6 +226,10 @@ public class Helper {
     public void showRewardAds(int pos, RewardAdListener rewardAdListener) {
         if (Boolean.TRUE.equals(Callback.getIsRewardAd())
                 && Boolean.TRUE.equals(Callback.getIsAdsStatus())) {
+            if (new GDPRChecker(ctx).canLoadAd()
+                    && Callback.getAdConfig().shouldRequest(AdFormat.REWARD)) {
+                new RewardAdAdmob(ctx).createAd(); // no-op if already loading or loaded
+            }
             if (Boolean.TRUE.equals(new SPHelper(ctx).getIsRewardAdWarned())) {
                 loadRewardAds(rewardAdListener, pos);
             } else {
@@ -263,7 +267,6 @@ public class Helper {
                         });
                         rewardAdAdmob.getAd().show((Activity) ctx, rewardItem -> isRewarded = true);
                     } else {
-                        RewardAdAdmob.setAd(null);
                         rewardAdAdmob.createAd();
                         rewardAdListener.onClick(false, pos);
                     }

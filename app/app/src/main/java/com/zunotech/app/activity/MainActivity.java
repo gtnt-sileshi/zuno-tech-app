@@ -72,7 +72,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private long lastAdConfigFetch = 0;
     // Show the "update available" prompt at most once per process.
     private static boolean updatePromptShown = false;
-    private static final long AD_CONFIG_REFRESH_MS = 30_000;
+    private static final long AD_CONFIG_REFRESH_MS = 5 * 60_000L; // 5 minutes
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -207,7 +207,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 if (isFinishing() || !success.equals("1")) return;
                 dbHelper.addToAbout();
                 helper.initializeAds();
-                initAds();
+                if (new AdManagerInterAdmob(getApplicationContext()).getAd() == null) {
+                    initAds();
+                }
             }
         });
         refresh.execute();
@@ -281,11 +283,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             AdManagerInterAdmob adManagerInterAdmob = new AdManagerInterAdmob(getApplicationContext());
             adManagerInterAdmob.createAd();
         }
-        if (Boolean.TRUE.equals(Callback.getIsRewardAd()) && spHelper.getIsAdOn()
-                && Callback.getAdConfig().shouldRequest(AdFormat.REWARD)) {
-            RewardAdAdmob rewardAdAdmob = new RewardAdAdmob(getApplicationContext());
-            rewardAdAdmob.createAd();
-        }
+        // Reward ad loaded lazily in Helper.showRewardAds() when user triggers the feature.
         if (Boolean.TRUE.equals(Callback.getIsOpenAd()) && spHelper.getIsAdOn()) {
             MyApplication app = (MyApplication) getApplication();
             app.loadAd(MainActivity.this);

@@ -33,6 +33,8 @@ public final class AdmobBannerCache {
         boolean inUse;
         boolean loaded;
         boolean loading;
+        int retryCount;
+        static final int MAX_RETRIES = 3;
     }
     private AdmobBannerCache() {
     }
@@ -52,6 +54,7 @@ public final class AdmobBannerCache {
         }
         entry.inUse = true;
         entry.wrapper.setBaseContext(activity);
+        entry.retryCount = 0;
         if (entry.view.getParent() instanceof ViewGroup) {
             ((ViewGroup) entry.view.getParent()).removeView(entry.view);
         }
@@ -101,14 +104,17 @@ public final class AdmobBannerCache {
             public void onAdLoaded() {
                 e.loaded = true;
                 e.loading = false;
+                e.retryCount = 0;
             }
             @Override
             public void onAdFailedToLoad(@NonNull LoadAdError error) {
                 e.loaded = false;
                 e.loading = false;
-                // Retry after 30 s, but only if the entry is still in use (don't waste
-                // requests for banners that have already been released back to the pool).
-                HANDLER.postDelayed(() -> { if (e.inUse) load(e); }, 30_000);
+                if (e.inUse && e.retryCount < Entry.MAX_RETRIES) {
+                    long delay = 30_000L * (e.retryCount + 1);
+                    e.retryCount++;
+                    HANDLER.postDelayed(() -> { if (e.inUse) load(e); }, delay);
+                }
             }
         });
         POOL.add(e);

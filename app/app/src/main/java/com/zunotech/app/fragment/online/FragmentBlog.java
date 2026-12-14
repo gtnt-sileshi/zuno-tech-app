@@ -69,6 +69,11 @@ public class FragmentBlog extends Fragment {
     private boolean isLoading = false;
     private boolean hasMore   = true;
 
+    private com.google.android.gms.ads.AdLoader nativeAdLoader;
+    private boolean nativeAdLoadInFlight = false;
+    private static final long NATIVE_REFILL_DEBOUNCE_MS = 10_000L;
+    private long lastNativeRefillTime = 0;
+
     private final Handler searchHandler = new Handler(Looper.getMainLooper());
     private Runnable searchRunnable;
 
@@ -113,9 +118,10 @@ public class FragmentBlog extends Fragment {
 
         if (helper.canLoadNativeAds(getContext(), Callback.PAGE_NATIVE_POST)
                 && Callback.getAdConfig().shouldRequest(AdFormat.NATIVE)) {
-            com.google.android.gms.ads.AdLoader adLoader = new com.google.android.gms.ads.AdLoader.Builder(
+            nativeAdLoader = new com.google.android.gms.ads.AdLoader.Builder(
                     requireContext(), Callback.getAdmobNativeAdID())
                 .forNativeAd(nativeAd -> {
+                    nativeAdLoadInFlight = false;
                     if (adapter != null) {
                         java.util.List<com.google.android.gms.ads.nativead.NativeAd> ads = new java.util.ArrayList<>();
                         ads.add(nativeAd);
@@ -123,20 +129,17 @@ public class FragmentBlog extends Fragment {
                     }
                 })
                 .build();
-            AdRequest adRequest = new AdRequest.Builder().build();
-            adLoader.loadAds(adRequest, 5);
-            final com.google.android.gms.ads.AdLoader nativeAdLoader = adLoader;
+            loadNativeAdsIfNeeded(2);
+
             rvBlog.addOnScrollListener(new RecyclerView.OnScrollListener() {
                 @Override
                 public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                    if (adapter != null && adapter.getNativeAdCount() < 2
-                            && helper.canLoadNativeAds(getContext(), Callback.PAGE_NATIVE_POST)
-                            && Callback.getAdConfig().shouldRequest(AdFormat.NATIVE)) {
-                        nativeAdLoader.loadAds(new AdRequest.Builder().build(), 3);
+                    if (adapter != null && adapter.getNativeAdCount() < 2) {
+                        loadNativeAdsIfNeeded(2);
                     }
                 }
             });
-        }
+        };
 
         LinearLayoutManager llm = new LinearLayoutManager(getActivity());
         rvBlog.setLayoutManager(llm);
@@ -165,6 +168,16 @@ public class FragmentBlog extends Fragment {
         loadPosts(true);
         addSearchMenu();
         return root;
+    }
+
+    private void loadNativeAdsIfNeeded(int count) {
+        if (nativeAdLoader == null) return;
+        if (nativeAdLoadInFlight) return;
+        long now = System.currentTimeMillis();
+        if (now - lastNativeRefillTime < NATIVE_REFILL_DEBOUNCE_MS) return;
+        lastNativeRefillTime = now;
+        nativeAdLoadInFlight = true;
+        nativeAdLoader.loadAds(new AdRequest.Builder().build(), count);
     }
 
     private void loadPosts(boolean fresh) {

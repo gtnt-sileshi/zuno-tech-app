@@ -70,6 +70,7 @@ public class FragmentCategories extends Fragment {
     private Boolean isFromHome = false;
 
     private AdLoader adLoader;
+    private boolean nativeAdLoadInFlight = false;
     private final ArrayList<NativeAd> arrayListNativeAds = new ArrayList<>();
 
     @Override
@@ -227,12 +228,14 @@ public class FragmentCategories extends Fragment {
     }
 
     private void loadNativeAds() {
-        if (helper.canLoadNativeAds(requireContext(),Callback.PAGE_NATIVE_CAT)
-                && Callback.getAdConfig().shouldRequest(AdFormat.NATIVE)) {
+        if (helper.canLoadNativeAds(requireContext(), Callback.PAGE_NATIVE_CAT)
+                && Callback.getAdConfig().shouldRequest(AdFormat.NATIVE)
+                && !nativeAdLoadInFlight) {
             AdLoader.Builder builder = new AdLoader.Builder(requireContext(), Callback.getAdmobNativeAdID());
-
             AdRequest adRequest = new AdRequest.Builder().build();
+            nativeAdLoadInFlight = true;
             adLoader = builder.forNativeAd(nativeAd -> {
+                nativeAdLoadInFlight = false;
                 try {
                     arrayListNativeAds.add(nativeAd);
                     if (!adLoader.isLoading() && adapterCategories != null) {
@@ -242,7 +245,7 @@ public class FragmentCategories extends Fragment {
                     Log.e(TAG, "Error addAds", e);
                 }
             }).build();
-            adLoader.loadAds(adRequest, 5);
+            adLoader.loadAds(adRequest, 2);
         }
     }
 
